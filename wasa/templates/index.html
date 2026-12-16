@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Wasa - Africa's Video Platform</title>
+<style>
+:root {
+  --bg: #0f0f0f;
+  --surface: #1a1a1a;
+  --surface2: #252525;
+  --surface3: #333333;
+  --accent: #ff6b00;
+  --accent2: #ff9500;
+  --accent3: #ffb700;
+  --text: #ffffff;
+  --text2: #aaaaaa;
+  --text3: #666666;
+  --success: #00c853;
+  --live: #ff1744;
+  --border: #2a2a2a;
+  --gradient: linear-gradient(135deg, #ff6b00, #ff9500, #ffb700);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+
+/* ===== HEADER ===== */
+.header {
+  position: fixed; top: 0; left: 0; right: 0; height: 56px;
+  background: rgba(15,15,15,0.95); backdrop-filter: blur(20px);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px; z-index: 1000; border-bottom: 1px solid var(--border);
+}
+.logo {
+  display: flex; align-items: center; gap: 8px; font-size: 22px;
+  font-weight: 900; letter-spacing: -1px; cursor: pointer;
+}
+.logo .wasa-icon {
+  width: 32px; height: 32px; background: var(--gradient);
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: white;
+}
+.search-bar {
+  flex: 1; max-width: 600px; margin: 0 16px; position: relative;
+}
+.search-bar input {
+  width: 100%; padding: 8px 16px 8px 40px; border-radius: 24px;
+  border: 1px solid var(--surface3); background: var(--surface);
+  color: var(--text); font-size: 14px; outline: none;
+  transition: all 0.2s;
+}
+.search-bar input:focus { border-color: var(--accent); background: var(--surface2); }
+.search-bar::before {
+  content: "🔍"; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  font-size: 14px; opacity: 0.5;
+}
+.header-actions {
+  display: flex; align-items: center; gap: 12px;
+}
+.header-btn {
+  width: 36px; height: 36px; border-radius: 50%; border: none;
+  background: var(--surface2); color: var(--text); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; transition: all 0.2s;
+}
+.header-btn:hover { background: var(--surface3); }
+.upload-btn {
+  background: var(--gradient); color: white; padding: 8px 16px;
+  border-radius: 20px; border: none; font-weight: 600; font-size: 13px;
+  cursor: pointer; display: flex; align-items: center; gap: 6px;
+  transition: all 0.2s;
+}
+.upload-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(255,107,0,0.4); }
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--gradient); display: flex; align-items: center;
+  justify-content: center; font-weight: 700; font-size: 14px; cursor: pointer;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  position: fixed; left: 0; top: 56px; bottom: 0; width: 72px;
+  background: var(--bg); border-right: 1px solid var(--border);
+  padding: 12px 0; z-index: 999; overflow-y: auto;
+  transition: width 0.3s;
+}
+.sidebar.expanded { width: 220px; }
+.sidebar-item {
+  display: flex; align-items: center; gap: 16px; padding: 10px 20px;
+  cursor: pointer; color: var(--text2); font-size: 13px; font-weight: 500;
+  transition: all 0.2s; border-radius: 0 10px 10px 0; margin-right: 8px;
+  white-space: nowrap;
+}
+.sidebar-item:hover { background: var(--surface2); color: var(--text); }
+.sidebar-item.active { background: var(--surface2); color: var(--accent); }
+.sidebar-item .icon { font-size: 20px; min-width: 24px; text-align: center; }
+.sidebar-item .label { opacity: 0; transition: opacity 0.2s; }
+.sidebar.expanded .sidebar-item .label { opacity: 1; }
+.sidebar-divider {
+  height: 1px; background: var(--border); margin: 12px 16px;
+}
+.sidebar-section-title {
+  padding: 8px 20px; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text3); font-weight: 600;
+  opacity: 0; transition: opacity 0.2s;
+}
+.sidebar.expanded .sidebar-section-title { opacity: 1; }
+
+/* ===== MAIN CONTENT ===== */
+.main { margin-left: 72px; margin-top: 56px; padding: 20px 24px; min-height: calc(100vh - 56px); }
+
+/* ===== CATEGORY CHIPS ===== */
+.category-bar {
+  display: flex; gap: 10px; overflow-x: auto; padding-bottom: 16px;
+  margin-bottom: 16px; scrollbar-width: none;
+}
+.category-bar::-webkit-scrollbar { display: none; }
+.category-chip {
+  padding: 8px 16px; border-radius: 8px; border: 1px solid var(--surface3);
+  background: var(--surface2); color: var(--text2); font-size: 13px;
+  font-weight: 500; cursor: pointer; white-space: nowrap; transition: all 0.2s;
+}
+.category-chip:hover { background: var(--surface3); color: var(--text); }
+.category-chip.active {
+  background: var(--gradient); color: white; border-color: transparent;
+  font-weight: 600;
+}
+
+/* ===== VIDEO GRID ===== */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+.video-card {
+  cursor: pointer; transition: transform 0.2s; border-radius: 12px; overflow: hidden;
+}
+.video-card:hover { transform: translateY(-4px); }
+.video-card:hover .video-thumb img { transform: scale(1.05); }
+.video-thumb {
+  position: relative; aspect-ratio: 16/9; border-radius: 12px; overflow: hidden;
+  background: var(--surface2);
+}
+.video-thumb img {
+  width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s;
+}
+.video-duration {
+  position: absolute; bottom: 8px; right: 8px;
+  background: rgba(0,0,0,0.8); color: white; padding: 2px 6px;
+  border-radius: 4px; font-size: 12px; font-weight: 500;
+}
+.video-live-badge {
+  position: absolute; top: 8px; left: 8px;
+  background: var(--live); color: white; padding: 2px 8px;
+  border-radius: 4px; font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; gap: 4px;
+}
+.video-live-badge::before {
+  content: ""; width: 6px; height: 6px; background: white;
+  border-radius: 50%; animation: pulse 1.5s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.video-info { padding: 12px 4px; display: flex; gap: 12px; }
+.video-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--gradient); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px;
+}
+.video-meta { flex: 1; min-width: 0; }
+.video-title {
+  font-size: 14px; font-weight: 600; line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; margin-bottom: 4px;
+}
+.video-channel {
+  font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 4px;
+}
+.video-stats {
+  font-size: 12px; color: var(--text3); margin-top: 2px;
+}
+.video-channel .verified {
+  color: var(--accent); font-size: 12px;
+}
+
+/* ===== HERO SECTION ===== */
+.hero-section { background: var(--gradient);
+  margin-bottom: 24px; border-radius: 16px; overflow: hidden;
+  position: relative; aspect-ratio: 21/9; max-height: 400px;
+}
+.hero-section img {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.hero-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.3) 50%, transparent 100%);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 32px;
+}
+.hero-title { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+.hero-desc { font-size: 14px; color: var(--text2); margin-bottom: 16px; max-width: 500px; }
+.hero-actions { display: flex; gap: 12px; }
+.hero-btn {
+  padding: 10px 24px; border-radius: 24px; border: none;
+  font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.2s;
+}
+.hero-btn-primary { background: var(--gradient); color: white; }
+.hero-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(255,107,0,0.4); }
+.hero-btn-secondary { background: var(--surface3); color: var(--text); }
+.hero-btn-secondary:hover { background: var(--surface2); }
+
+/* ===== SHORTS SECTION ===== */
+.shorts-section { margin-bottom: 24px; }
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px;
+}
+.section-title .icon { font-size: 22px; }
+.shorts-scroll {
+  display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px;
+  scrollbar-width: none;
+}
+.shorts-scroll::-webkit-scrollbar { display: none; }
+.short-card {
+  flex-shrink: 0; width: 180px; border-radius: 12px; overflow: hidden;
+  cursor: pointer; transition: transform 0.2s; position: relative;
+  aspect-ratio: 9/16;
+}
+.short-card:hover { transform: scale(1.02); }
+.short-card img { width: 100%; height: 100%; object-fit: cover; }
+.short-overlay {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+  padding: 12px;
+}
+.short-title { font-size: 12px; font-weight: 600; line-height: 1.3; }
+.short-views { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+/* ===== LIVE SECTION ===== */
+.live-section { margin-bottom: 24px; }
+.live-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;
+}
+
+/* ===== TRENDING ===== */
+.trending-item {
+  display: flex; align-items: center; gap: 16px; padding: 12px;
+  border-radius: 12px; cursor: pointer; transition: all 0.2s;
+}
+.trending-item:hover { background: var(--surface2); }
+.trending-rank {
+  font-size: 24px; font-weight: 900; color: var(--text3); min-width: 32px; text-align: center;
+}
+.trending-rank.top { color: var(--accent); }
+.trending-thumb {
+  width: 120px; height: 68px; border-radius: 8px; overflow: hidden; flex-shrink: 0;
+}
+.trending-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.trending-info { flex: 1; }
+.trending-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.trending-channel { font-size: 12px; color: var(--text2); }
+.trending-views { font-size: 12px; color: var(--text3); }
+
+/* ===== PLAYER OVERLAY ===== */
+.player-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 2000;
+  display: none; flex-direction: column;
+}
+.player-overlay.active { display: flex; }
+.player-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px; border-bottom: 1px solid var(--border);
+}
+.player-close {
+  background: none; border: none; color: var(--text); font-size: 24px; cursor: pointer;
+}
+.player-container {
+  flex: 1; display: flex;
+}
+.player-main {
+  flex: 1; display: flex; flex-direction: column;
+}
+.player-video {
+  flex: 1; background: black; display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.player-video video {
+  max-width: 100%; max-height: 100%;
+}
+.player-controls-overlay {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+  padding: 40px 20px 20px;
+}
+.player-progress {
+  width: 100%; height: 4px; background: rgba(255,255,255,0.2);
+  border-radius: 2px; margin-bottom: 12px; cursor: pointer;
+}
+.player-progress-fill {
+  height: 100%; width: 30%; background: var(--accent); border-radius: 2px;
+}
+.player-buttons {
+  display: flex; align-items: center; gap: 16px;
+}
+.player-btn {
+  background: none; border: none; color: white; font-size: 20px; cursor: pointer;
+}
+.player-title-bar {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+}
+.player-title-bar h2 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.player-title-bar .meta { font-size: 13px; color: var(--text2); display: flex; gap: 16px; }
+.player-actions-bar {
+  display: flex; align-items: center; gap: 8px; padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.player-action-btn {
+  display: flex; align-items: center; gap: 6px; padding: 8px 16px;
+  border-radius: 20px; border: 1px solid var(--surface3); background: var(--surface2);
+  color: var(--text); font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+}
+.player-action-btn:hover { background: var(--surface3); }
+.player-action-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+.player-sidebar {
+  width: 380px; border-left: 1px solid var(--border); overflow-y: auto;
+  padding: 16px;
+}
+
+/* ===== COMMENTS ===== */
+.comment-section { padding: 16px 20px; }
+.comment-count { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+.comment-input {
+  display: flex; gap: 12px; margin-bottom: 20px;
+}
+.comment-input input {
+  flex: 1; padding: 10px 16px; border-radius: 24px;
+  border: 1px solid var(--surface3); background: var(--surface2);
+  color: var(--text); font-size: 14px; outline: none;
+}
+.comment-input input:focus { border-color: var(--accent); }
+.comment {
+  display: flex; gap: 12px; margin-bottom: 16px;
+}
+.comment-avatar {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--gradient);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; flex-shrink: 0;
+}
+.comment-body { flex: 1; }
+.comment-author { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.comment-time { font-size: 12px; color: var(--text3); }
+.comment-text { font-size: 14px; margin-top: 4px; line-height: 1.5; }
+.comment-actions { display: flex; gap: 12px; margin-top: 8px; }
+.comment-action { font-size: 12px; color: var(--text2); cursor: pointer; display: flex; align-items: center; gap: 4px; }
+.comment-action:hover { color: var(--accent); }
+
+/* ===== MOBILE BOTTOM NAV ===== */
+.mobile-nav {
+  display: none; position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(15,15,15,0.98); backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border); z-index: 1000;
+  justify-content: space-around; padding: 6px 0;
+}
+.mobile-nav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 4px 12px; color: var(--text2); font-size: 10px; cursor: pointer;
+  transition: all 0.2s;
+}
+.mobile-nav-item .icon { font-size: 20px; }
+.mobile-nav-item.active { color: var(--accent); }
+
+/* ===== UPLOAD MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 3000;
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.active { display: flex; }
+.modal-box {
+  background: var(--surface); border-radius: 16px; width: 100%; max-width: 600px;
+  max-height: 90vh; overflow-y: auto; border: 1px solid var(--border);
+}
+.modal-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+}
+.modal-header h2 { font-size: 18px; }
+.modal-close { background: none; border: none; color: var(--text); font-size: 24px; cursor: pointer; }
+.modal-body { padding: 20px; }
+.upload-area {
+  border: 2px dashed var(--surface3); border-radius: 12px;
+  padding: 40px; text-align: center; cursor: pointer; transition: all 0.2s;
+  margin-bottom: 20px;
+}
+.upload-area:hover { border-color: var(--accent); background: rgba(255,107,0,0.05); }
+.upload-area .icon { font-size: 48px; margin-bottom: 12px; }
+.upload-area h3 { font-size: 16px; margin-bottom: 8px; }
+.upload-area p { font-size: 13px; color: var(--text2); }
+
+/* ===== CREATOR STUDIO ===== */
+.studio-grid {
+  display: grid; grid-template-columns: 280px 1fr; gap: 24px;
+}
+.studio-sidebar {
+  background: var(--surface); border-radius: 12px; border: 1px solid var(--border);
+  padding: 16px;
+}
+.studio-nav-item {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+  border-radius: 8px; cursor: pointer; color: var(--text2); font-size: 14px;
+  transition: all 0.2s; margin-bottom: 4px;
+}
+.studio-nav-item:hover { background: var(--surface2); color: var(--text); }
+.studio-nav-item.active { background: var(--surface2); color: var(--accent); font-weight: 600; }
+.studio-content { background: var(--surface); border-radius: 12px; border: 1px solid var(--border); padding: 24px; }
+.analytics-cards {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;
+}
+.analytics-card {
+  background: var(--surface2); border-radius: 12px; padding: 16px;
+}
+.analytics-card .label { font-size: 12px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; }
+.analytics-card .value { font-size: 24px; font-weight: 700; margin-top: 4px; }
+.analytics-card .change { font-size: 12px; color: var(--success); margin-top: 4px; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; }
+  .search-bar { display: none; }
+  .player-sidebar { display: none; }
+  .studio-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .video-grid { grid-template-columns: 1fr; }
+  .hero-section { aspect-ratio: 16/9; }
+  .hero-title { font-size: 18px; }
+  .mobile-nav { display: flex; }
+  .main { padding-bottom: 70px; }
+  .analytics-cards { grid-template-columns: repeat(2, 1fr); }
+  .header-actions .upload-btn span { display: none; }
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.video-card { animation: fadeIn 0.4s ease; }
+.short-card { animation: fadeIn 0.3s ease; }
+
+/* ===== DATA SAVER TOGGLE ===== */
+.data-saver {
+  display: flex; align-items: center; gap: 8px; padding: 4px 12px;
+  background: var(--surface2); border-radius: 16px; font-size: 12px;
+  color: var(--text2); cursor: pointer;
+}
+.data-saver.active { background: rgba(0,200,83,0.15); color: var(--success); }
+
+/* ===== LOADING SKELETON ===== */
+.skeleton {
+  background: linear-gradient(90deg, var(--surface2) 25%, var(--surface3) 50%, var(--surface2) 75%);
+  background-size: 200% 100%; animation: shimmer 1.5s infinite;
+  border-radius: 8px;
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo" onclick="showPage('home')">
+    <div class="wasa-icon">▶</div>
+    Wasa
+  </div>
+  <div class="search-bar">
+    <input type="text" placeholder="Search videos, creators, topics..." id="searchInput" oninput="handleSearch()">
+  </div>
+  <div class="header-actions">
+    <div class="data-saver" id="dataSaver" onclick="toggleDataSaver()">
+      📶 Data Saver
+    </div>
+    <button class="upload-btn" onclick="openUploadModal()">
+      <span>📹</span> <span>Create</span>
+    </button>
+    <button class="header-btn">🔔</button>
+    <div class="avatar">JD</div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-item active" onclick="showPage('home')">
+    <span class="icon">🏠</span>
+    <span class="label">Home</span>
+  </div>
+  <div class="sidebar-item" onclick="showPage('shorts')">
+    <span class="icon">⚡</span>
+    <span class="label">Shorts</span>
+  </div>
+  <div class="sidebar-item" onclick="showPage('subscriptions')">
+    <span class="icon">📺</span>
+    <span class="label">Subscriptions</span>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-section-title">You</div>
+  <div class="sidebar-item" onclick="showPage('history')">
+    <span class="icon">🕐</span>
+    <span class="label">History</span>
+  </div>
+  <div class="sidebar-item" onclick="showPage('playlist')">
+    <span class="icon">📂</span>
+    <span class="label">Playlists</span>
+  </div>
+  <div class="sidebar-item" onclick="showPage('watchlater')">
+    <span class="icon">⏰</span>
+    <span class="label">Watch Later</span>
+  </div>
+  <div class="sidebar-item" onclick="showPage('liked')">
+    <span class="icon">👍</span>
+    <span class="label">Liked Videos</span>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-section-title">Explore</div>
+  <div class="sidebar-item" onclick="showPage('trending')">
+    <span class="icon">🔥</span>
+    <span class="label">Trending</span>
+  </div>
+  <div class="sidebar-item" onclick="showPage('live')">
+    <span class="icon">🔴</span>
+    <span class="label">Live</span>
+  </div>
+  <div class="sidebar-item" onclick="showPage('music')">
+    <span class="icon">🎵</span>
+    <span class="label">Music</span>
+  </div>
+  <div class="sidebar-item" onclick="showPage('gaming')">
+    <span class="icon">🎮</span>
+    <span class="label">Gaming</span>
+  </div>
+  <div class="sidebar-item" onclick="showPage('news')">
+    <span class="icon">📰</span>
+    <span class="label">News</span>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-section-title">Creator</div>
+  <div class="sidebar-item" onclick="showPage('studio')">
+    <span class="icon">🎬</span>
+    <span class="label">Wasa Studio</span>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main" id="mainContent">
+
+  <!-- HOME PAGE -->
+  <div id="page-home">
+    <!-- HERO -->
+    <div class="hero-section">
+      
+      <div class="hero-overlay">
+        <div class="hero-title">🔥 Wasa Originals: The Rise</div>
+        <div class="hero-desc">Exclusive African content. Original series, documentaries, and music from the continent's brightest creators.</div>
+        <div class="hero-actions">
+          <button class="hero-btn hero-btn-primary">▶ Watch Now</button>
+          <button class="hero-btn hero-btn-secondary">+ Add to List</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATEGORIES -->
+    <div class="category-bar" id="categoryBar">
+      <div class="category-chip active" onclick="filterCategory('all')">All</div>
+      <div class="category-chip" onclick="filterCategory('afrobeats')">🎵 Afrobeats</div>
+      <div class="category-chip" onclick="filterCategory('bongo')">🥁 Bongo Flava</div>
+      <div class="category-chip" onclick="filterCategory('gengetone')">🔥 Gengetone</div>
+      <div class="category-chip" onclick="filterCategory('comedy')">😂 Comedy</div>
+      <div class="category-chip" onclick="filterCategory('news')">📰 News</div>
+      <div class="category-chip" onclick="filterCategory('sports')">⚽ Sports</div>
+      <div class="category-chip" onclick="filterCategory('tech')">💻 Tech</div>
+      <div class="category-chip" onclick="filterCategory('food')">🍲 Food</div>
+      <div class="category-chip" onclick="filterCategory('travel')">🌍 Travel</div>
+      <div class="category-chip" onclick="filterCategory('education')">📚 Education</div>
+      <div class="category-chip" onclick="filterCategory('religion')">🙏 Faith</div>
+    </div>
+
+    <!-- SHORTS -->
+    <div class="shorts-section">
+      <div class="section-header">
+        <div class="section-title"><span class="icon">⚡</span> Wasa Shorts</div>
+        <span style="color:var(--accent); font-size:13px; cursor:pointer;">See all →</span>
+      </div>
+      <div class="shorts-scroll" id="shortsContainer"></div>
+    </div>
+
+    <!-- LIVE NOW -->
+    <div class="live-section">
+      <div class="section-header">
+        <div class="section-title"><span class="icon">🔴</span> Live Now</div>
+      </div>
+      <div class="live-grid" id="liveContainer"></div>
+    </div>
+
+    <!-- MAIN VIDEO GRID -->
+    <div class="video-grid" id="videoGrid"></div>
+  </div>
+
+  <!-- TRENDING PAGE -->
+  <div id="page-trending" class="hidden">
+    <div class="page-title" style="font-size:24px; font-weight:800; margin-bottom:20px;">🔥 Trending in Africa</div>
+    <div id="trendingContainer"></div>
+  </div>
+
+  <!-- STUDIO PAGE -->
+  <div id="page-studio" class="hidden">
+    <div class="page-title" style="font-size:24px; font-weight:800; margin-bottom:20px;">🎬 Wasa Studio</div>
+    <div class="studio-grid">
+      <div class="studio-sidebar">
+        <div class="studio-nav-item active" onclick="showStudioTab('dashboard')">📊 Dashboard</div>
+        <div class="studio-nav-item" onclick="showStudioTab('content')">🎥 Content</div>
+        <div class="studio-nav-item" onclick="showStudioTab('analytics')">📈 Analytics</div>
+        <div class="studio-nav-item" onclick="showStudioTab('comments')">💬 Comments</div>
+        <div class="studio-nav-item" onclick="showStudioTab('monetization')">💰 Monetization</div>
+        <div class="studio-nav-item" onclick="showStudioTab('settings')">⚙️ Settings</div>
+      </div>
+      <div class="studio-content" id="studioContent">
+        <div class="analytics-cards">
+          <div class="analytics-card">
+            <div class="label">Total Views</div>
+            <div class="value">2.4M</div>
+            <div class="change">↑ 12% this month</div>
+          </div>
+          <div class="analytics-card">
+            <div class="label">Subscribers</div>
+            <div class="value">48.2K</div>
+            <div class="change">↑ 8% this month</div>
+          </div>
+          <div class="analytics-card">
+            <div class="label">Watch Time (hrs)</div>
+            <div class="value">156K</div>
+            <div class="change">↑ 15% this month</div>
+          </div>
+          <div class="analytics-card">
+            <div class="label">Revenue (KES)</div>
+            <div class="value">124,500</div>
+            <div class="change">↑ 22% this month</div>
+          </div>
+        </div>
+        <div class="chart-box" style="background:var(--surface2); border-radius:12px; padding:20px;">
+          <div style="font-size:14px; font-weight:600; margin-bottom:16px;">Views Last 28 Days</div>
+          <div style="display:flex; align-items:flex-end; gap:8px; height:200px; padding-bottom:30px;">
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;">
+              <span style="font-size:11px; color:var(--text2);">45K</span>
+              <div style="width:100%; height:120px; background:var(--accent); border-radius:4px 4px 0 0; opacity:0.8;"></div>
+              <span style="font-size:11px; color:var(--text3);">Mon</span>
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;">
+              <span style="font-size:11px; color:var(--text2);">62K</span>
+              <div style="width:100%; height:160px; background:var(--accent); border-radius:4px 4px 0 0; opacity:0.8;"></div>
+              <span style="font-size:11px; color:var(--text3);">Tue</span>
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;">
+              <span style="font-size:11px; color:var(--text2);">38K</span>
+              <div style="width:100%; height:100px; background:var(--accent); border-radius:4px 4px 0 0; opacity:0.8;"></div>
+              <span style="font-size:11px; color:var(--text3);">Wed</span>
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;">
+              <span style="font-size:11px; color:var(--text2);">85K</span>
+              <div style="width:100%; height:180px; background:var(--accent); border-radius:4px 4px 0 0; opacity:0.8;"></div>
+              <span style="font-size:11px; color:var(--text3);">Thu</span>
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;">
+              <span style="font-size:11px; color:var(--text2);">72K</span>
+              <div style="width:100%; height:150px; background:var(--accent); border-radius:4px 4px 0 0; opacity:0.8;"></div>
+              <span style="font-size:11px; color:var(--text3);">Fri</span>
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;">
+              <span style="font-size:11px; color:var(--text2);">95K</span>
+              <div style="width:100%; height:200px; background:var(--accent); border-radius:4px 4px 0 0; opacity:0.8;"></div>
+              <span style="font-size:11px; color:var(--text3);">Sat</span>
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;">
+              <span style="font-size:11px; color:var(--text2);">58K</span>
+              <div style="width:100%; height:130px; background:var(--accent); border-radius:4px 4px 0 0; opacity:0.8;"></div>
+              <span style="font-size:11px; color:var(--text3);">Sun</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OTHER PAGES (placeholder) -->
+  <div id="page-shorts" class="hidden"><div style="text-align:center; padding:100px 20px; color:var(--text2);"><div style="font-size:48px; margin-bottom:16px;">⚡</div><h2 style="margin-bottom:8px;">Wasa Shorts</h2><p>Vertical short-form videos coming soon</p></div></div>
+  <div id="page-subscriptions" class="hidden"><div style="text-align:center; padding:100px 20px; color:var(--text2);"><div style="font-size:48px; margin-bottom:16px;">📺</div><h2 style="margin-bottom:8px;">Subscriptions</h2><p>Sign in to see your subscribed channels</p></div></div>
+  <div id="page-history" class="hidden"><div style="text-align:center; padding:100px 20px; color:var(--text2);"><div style="font-size:48px; margin-bottom:16px;">🕐</div><h2 style="margin-bottom:8px;">Watch History</h2><p>Your recently watched videos will appear here</p></div></div>
+  <div id="page-live" class="hidden"><div style="text-align:center; padding:100px 20px; color:var(--text2);"><div style="font-size:48px; margin-bottom:16px;">🔴</div><h2 style="margin-bottom:8px;">Live Streams</h2><p>Discover live content from African creators</p></div></div>
+
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<div class="mobile-nav">
+  <div class="mobile-nav-item active" onclick="showPage('home')">
+    <span class="icon">🏠</span>
+    <span>Home</span>
+  </div>
+  <div class="mobile-nav-item" onclick="showPage('shorts')">
+    <span class="icon">⚡</span>
+    <span>Shorts</span>
+  </div>
+  <div class="mobile-nav-item" onclick="openUploadModal()">
+    <span class="icon" style="font-size:28px;">➕</span>
+    <span>Create</span>
+  </div>
+  <div class="mobile-nav-item" onclick="showPage('subscriptions')">
+    <span class="icon">📺</span>
+    <span>Subs</span>
+  </div>
+  <div class="mobile-nav-item" onclick="showPage('studio')">
+    <span class="icon">👤</span>
+    <span>You</span>
+  </div>
+</div>
+
+<!-- VIDEO PLAYER OVERLAY -->
+<div class="player-overlay" id="playerOverlay">
+  <div class="player-header">
+    <div class="logo" style="font-size:18px;">
+      <div class="wasa-icon" style="width:28px;height:28px;font-size:14px;">▶</div>
+      Wasa
+    </div>
+    <button class="player-close" onclick="closePlayer()">✕</button>
+  </div>
+  <div class="player-container">
+    <div class="player-main">
+      <div class="player-video"><video id="wasaVideo" controls playsinline preload="metadata" style="width:100%;height:100%;background:#000"></video></div>
+      <div class="player-title-bar">
+        <h2 id="playerTitle">Video Title</h2>
+        <div class="meta">
+          <span id="playerViews">1.2M views</span>
+          <span>•</span>
+          <span id="playerDate">2 days ago</span>
+        </div>
+      </div>
+      <div class="player-actions-bar">
+        <button class="player-action-btn" id="likeBtn" onclick="toggleLike()">👍 0</button>
+        <button class="player-action-btn" onclick="shareVideo()">↗️ Share</button>
+      </div>
+      <div class="comment-section">
+        <div class="comment-count" id="commentCount">0 Comments</div>
+        <div class="comment-input">
+          <div class="comment-avatar">JD</div>
+          <input type="text" id="commentInput" placeholder="Add a comment... (press Enter)" onkeydown="if(event.key==='Enter')postComment()">
+        </div>
+        <div id="commentList"></div>
+        <div class="comment">
+          <div class="comment-avatar">AK</div>
+          <div class="comment-body">
+            <div class="comment-author">Amina K. <span class="comment-time">• 2 hours ago</span></div>
+            <div class="comment-text">This is exactly what African content needs! 🔥 Can't wait for more episodes.</div>
+            <div class="comment-actions">
+              <span class="comment-action">👍 234</span>
+              <span class="comment-action">👎</span>
+              <span class="comment-action">Reply</span>
+            </div>
+          </div>
+        </div>
+        <div class="comment">
+          <div class="comment-avatar">MO</div>
+          <div class="comment-body">
+            <div class="comment-author">Moses Ochieng <span class="comment-time">• 5 hours ago</span></div>
+            <div class="comment-text">Quality production! Wasa is going to change the game for African creators. 💪</div>
+            <div class="comment-actions">
+              <span class="comment-action">👍 189</span>
+              <span class="comment-action">👎</span>
+              <span class="comment-action">Reply</span>
+            </div>
+          </div>
+        </div>
+        <div class="comment">
+          <div class="comment-avatar">SN</div>
+          <div class="comment-body">
+            <div class="comment-author">Sarah Njoroge <span class="comment-time">• 1 day ago</span></div>
+            <div class="comment-text">Finally a platform that gets African content! The data saver mode is a game changer for us with limited bundles.</div>
+            <div class="comment-actions">
+              <span class="comment-action">👍 567</span>
+              <span class="comment-action">👎</span>
+              <span class="comment-action">Reply</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="player-sidebar">
+      <div style="font-size:14px; font-weight:600; margin-bottom:16px;">Up Next</div>
+      <div id="upNextContainer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>📹 Upload Video</h2>
+      <button class="modal-close" onclick="closeModal('uploadModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="file" id="upFile" accept="video/*" hidden>
+      <div class="upload-area" id="uploadArea" onclick="document.getElementById('upFile').click()">
+        <div class="icon">📁</div>
+        <h3>Drag and drop video files</h3>
+        <p>or click to browse. MP4, MOV, AVI up to 2GB</p>
+      </div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label style="display:block; font-size:13px; color:var(--text2); margin-bottom:6px;">Title</label>
+        <input type="text" id="upTitle" placeholder="Add a title that describes your video" style="width:100%; padding:10px 14px; border-radius:8px; border:1px solid var(--surface3); background:var(--surface2); color:var(--text); font-size:14px;">
+      </div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label style="display:block; font-size:13px; color:var(--text2); margin-bottom:6px;">Description</label>
+        <textarea id="upDesc" placeholder="Tell viewers about your video" rows="3" style="width:100%; padding:10px 14px; border-radius:8px; border:1px solid var(--surface3); background:var(--surface2); color:var(--text); font-size:14px; resize:vertical;"></textarea>
+      </div>
+      <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+        <div class="form-group">
+          <label style="display:block; font-size:13px; color:var(--text2); margin-bottom:6px;">Category</label>
+          <select id="upCat" style="width:100%; padding:10px 14px; border-radius:8px; border:1px solid var(--surface3); background:var(--surface2); color:var(--text); font-size:14px;">
+            <option>Afrobeats</option>
+            <option>Bongo Flava</option>
+            <option>Gengetone</option>
+            <option>Comedy</option>
+            <option>News</option>
+            <option>Sports</option>
+            <option>Tech</option>
+            <option>Education</option>
+            <option>Food</option>
+            <option>Travel</option>
+            <option>Religion</option>
+            <option>Gaming</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label style="display:block; font-size:13px; color:var(--text2); margin-bottom:6px;">Visibility</label>
+          <select id="upVis" style="width:100%; padding:10px 14px; border-radius:8px; border:1px solid var(--surface3); background:var(--surface2); color:var(--text); font-size:14px;">
+            <option>Public</option>
+            <option>Unlisted</option>
+            <option>Private</option>
+            <option>Members Only</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:20px; padding:16px; background:var(--surface2); border-radius:8px;">
+        <div style="font-size:13px; font-weight:600; margin-bottom:8px;">💡 Wasa Creator Tips</div>
+        <ul style="font-size:12px; color:var(--text2); padding-left:16px; line-height:1.8;">
+          <li>Use catchy titles with African keywords</li>
+          <li>Add Swahili/Local language tags for discovery</li>
+          <li>Upload during peak hours: 6-10 PM EAT</li>
+          <li>Enable Data Saver for broader reach</li>
+        </ul>
+      </div>
+    </div>
+    <div style="padding:16px 20px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:8px;">
+      <button class="hero-btn hero-btn-secondary" onclick="closeModal('uploadModal')">Cancel</button>
+      <button class="hero-btn hero-btn-primary" id="upBtn" onclick="doUpload()">Upload Video</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

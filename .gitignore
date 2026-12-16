@@ -1,0 +1,9 @@
+.env
+run_live.ps1
+.venv/
+venv/
+__pycache__/
+*.log
+*.zip
+*.mp4
+bigfolder/
